@@ -3483,13 +3483,15 @@ namespace plume {
 
     // VulkanCommandFence
 
-    VulkanCommandFence::VulkanCommandFence(VulkanDevice *device) {
+    VulkanCommandFence::VulkanCommandFence(VulkanDevice *device, bool initialValue) {
         assert(device != nullptr);
 
         this->device = device;
 
         VkFenceCreateInfo fenceInfo = {};
         fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+        if (initialValue)
+            fenceInfo.flags |= VK_FENCE_CREATE_SIGNALED_BIT;
 
         VkResult res = vkCreateFence(device->vk, &fenceInfo, nullptr, &vk);
         if (res != VK_SUCCESS) {
@@ -4191,8 +4193,8 @@ namespace plume {
         return std::make_unique<VulkanPipelineLayout>(this, desc);
     }
 
-    std::unique_ptr<RenderCommandFence> VulkanDevice::createCommandFence() {
-        return std::make_unique<VulkanCommandFence>(this);
+    std::unique_ptr<RenderCommandFence> VulkanDevice::createCommandFence(bool initialValue) {
+        return std::make_unique<VulkanCommandFence>(this, initialValue);
     }
 
     std::unique_ptr<RenderCommandSemaphore> VulkanDevice::createCommandSemaphore() {

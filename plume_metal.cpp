@@ -3816,7 +3816,7 @@ namespace plume {
         return std::make_unique<MetalPipelineLayout>(this, desc);
     }
 
-    std::unique_ptr<RenderCommandFence> MetalDevice::createCommandFence() {
+    std::unique_ptr<RenderCommandFence> MetalDevice::createCommandFence(bool initialValue) {
         return std::make_unique<MetalCommandFence>(this);
     }
 

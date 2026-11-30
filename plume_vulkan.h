@@ -353,7 +353,7 @@ namespace plume {
         VkFence vk = VK_NULL_HANDLE;
         VulkanDevice *device = nullptr;
 
-        VulkanCommandFence(VulkanDevice *device);
+        VulkanCommandFence(VulkanDevice *device, bool initialValue = false);
         ~VulkanCommandFence() override;
     };
 
@@ -434,7 +434,7 @@ namespace plume {
         std::unique_ptr<RenderAccelerationStructure> createAccelerationStructure(const RenderAccelerationStructureDesc &desc) override;
         std::unique_ptr<RenderPool> createPool(const RenderPoolDesc &desc) override;
         std::unique_ptr<RenderPipelineLayout> createPipelineLayout(const RenderPipelineLayoutDesc &desc) override;
-        std::unique_ptr<RenderCommandFence> createCommandFence() override;
+        std::unique_ptr<RenderCommandFence> createCommandFence(bool initialValue = false) override;
         std::unique_ptr<RenderCommandSemaphore> createCommandSemaphore() override;
         std::unique_ptr<RenderFramebuffer> createFramebuffer(const RenderFramebufferDesc &desc) override;
         std::unique_ptr<RenderQueryPool> createQueryPool(uint32_t queryCount) override;

@@ -243,7 +243,7 @@ namespace plume {
         HANDLE fenceEvent = 0;
         UINT64 fenceValue = 0;
 
-        D3D12CommandFence(D3D12Device *device);
+        D3D12CommandFence(D3D12Device *device, bool initialValue = false);
         ~D3D12CommandFence() override;
     };
 
@@ -464,7 +464,7 @@ namespace plume {
         std::unique_ptr<RenderAccelerationStructure> createAccelerationStructure(const RenderAccelerationStructureDesc &desc) override;
         std::unique_ptr<RenderPool> createPool(const RenderPoolDesc &desc) override;
         std::unique_ptr<RenderPipelineLayout> createPipelineLayout(const RenderPipelineLayoutDesc &desc) override;
-        std::unique_ptr<RenderCommandFence> createCommandFence() override;
+        std::unique_ptr<RenderCommandFence> createCommandFence(bool initialValue = false) override;
         std::unique_ptr<RenderCommandSemaphore> createCommandSemaphore() override;
         std::unique_ptr<RenderFramebuffer> createFramebuffer(const RenderFramebufferDesc &desc) override;
         std::unique_ptr<RenderQueryPool> createQueryPool(uint32_t queryCount) override;

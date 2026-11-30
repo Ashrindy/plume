@@ -237,7 +237,7 @@ namespace plume {
         virtual std::unique_ptr<RenderAccelerationStructure> createAccelerationStructure(const RenderAccelerationStructureDesc &desc) = 0;
         virtual std::unique_ptr<RenderPool> createPool(const RenderPoolDesc &desc) = 0;
         virtual std::unique_ptr<RenderPipelineLayout> createPipelineLayout(const RenderPipelineLayoutDesc &desc) = 0;
-        virtual std::unique_ptr<RenderCommandFence> createCommandFence() = 0;
+        virtual std::unique_ptr<RenderCommandFence> createCommandFence(bool initialValue = false) = 0;
         virtual std::unique_ptr<RenderCommandSemaphore> createCommandSemaphore() = 0;
         virtual std::unique_ptr<RenderFramebuffer> createFramebuffer(const RenderFramebufferDesc &desc) = 0;
         virtual std::unique_ptr<RenderQueryPool> createQueryPool(uint32_t queryCount) = 0;

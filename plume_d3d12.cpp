@@ -2549,12 +2549,12 @@ namespace plume {
 
     // D3D12CommandFence
 
-    D3D12CommandFence::D3D12CommandFence(D3D12Device *device) {
+    D3D12CommandFence::D3D12CommandFence(D3D12Device *device, bool initialValue) {
         assert(device != nullptr);
 
         this->device = device;
 
-        HRESULT res = device->d3d->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&d3d));
+        HRESULT res = device->d3d->CreateFence(initialValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&d3d));
         if (FAILED(res)) {
             fprintf(stderr, "CreateFence failed with error code 0x%lX.\n", res);
             return;
@@ -3910,8 +3910,8 @@ namespace plume {
         return std::make_unique<D3D12PipelineLayout>(this, desc);
     }
 
-    std::unique_ptr<RenderCommandFence> D3D12Device::createCommandFence() {
-        return std::make_unique<D3D12CommandFence>(this);
+    std::unique_ptr<RenderCommandFence> D3D12Device::createCommandFence(bool initialValue = false) {
+        return std::make_unique<D3D12CommandFence>(this, initialValue);
     }
 
     std::unique_ptr<RenderCommandSemaphore> D3D12Device::createCommandSemaphore() {
