@@ -3960,7 +3960,7 @@ namespace plume {
         return std::make_unique<D3D12PipelineLayout>(this, desc);
     }
 
-    std::unique_ptr<RenderCommandFence> D3D12Device::createCommandFence(bool initialValue = false) {
+    std::unique_ptr<RenderCommandFence> D3D12Device::createCommandFence(bool initialValue) {
         return std::make_unique<D3D12CommandFence>(this, initialValue);
     }
 
