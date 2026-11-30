@@ -15,11 +15,15 @@
 #include <cfloat>
 #include <cstdint>
 
-#if defined(_WIN64)
+#if defined(PLUME_SDL2_VULKAN_ENABLED) || defined(PLUME_SDL3_VULKAN_ENABLED)
+#define PLUME_SDL_VULKAN_ENABLED
+#endif
+
+#if defined(_WIN32)
 #include <Windows.h>
 #elif defined(__ANDROID__)
 #include "android/native_window.h"
-#elif defined(__linux__)
+#elif defined(__linux__) && !defined(PLUME_SDL_VULKAN_ENABLED)
 #include "X11/Xlib.h"
 #undef None
 #undef Status
@@ -29,17 +33,19 @@
 #undef Always
 #endif
 
-#ifdef SDL_VULKAN_ENABLED
+#if defined(PLUME_SDL2_VULKAN_ENABLED)
 #include <SDL_vulkan.h>
+#elif defined(PLUME_SDL3_VULKAN_ENABLED)
+#include <SDL3/SDL_vulkan.h>
 #endif
 
 namespace plume {
-#if defined(_WIN64)
+#if defined(_WIN32)
     // Native HWND handle to the target window.
     typedef HWND RenderWindow;
 #elif defined(__ANDROID__)
     typedef ANativeWindow* RenderWindow;
-#elif defined(SDL_VULKAN_ENABLED)
+#elif defined(PLUME_SDL_VULKAN_ENABLED)
     typedef SDL_Window *RenderWindow;
 #elif defined(__linux__)
     struct RenderWindow {
@@ -139,6 +145,8 @@ namespace plume {
         R8_UINT,
         R8_SNORM,
         R8_SINT,
+        B5G6R5_UNORM,
+        B5G5R5A1_UNORM,
         BC1_TYPELESS,
         BC1_UNORM,
         BC1_UNORM_SRGB,
@@ -564,6 +572,8 @@ namespace plume {
         case RenderFormat::R16_UINT:
         case RenderFormat::R16_SNORM:
         case RenderFormat::R16_SINT:
+        case RenderFormat::B5G6R5_UNORM:
+        case RenderFormat::B5G5R5A1_UNORM:
             return 2;
         case RenderFormat::R8_TYPELESS:
         case RenderFormat::R8_UNORM:
@@ -652,6 +662,8 @@ namespace plume {
         case RenderFormat::R8_UINT:
         case RenderFormat::R8_SNORM:
         case RenderFormat::R8_SINT:
+        case RenderFormat::B5G6R5_UNORM:
+        case RenderFormat::B5G5R5A1_UNORM:
             return 1;
         case RenderFormat::BC1_TYPELESS:
         case RenderFormat::BC1_UNORM:
@@ -1137,6 +1149,26 @@ namespace plume {
         uint32_t maxBlockCount = 0;
         bool useLinearAlgorithm = false;
         bool allowOnlyBuffers = false;
+    };
+
+    struct RenderSwapChainDesc {
+        RenderWindow renderWindow = {};
+        RenderFormat format = RenderFormat::UNKNOWN;
+        uint32_t textureCount = 0;
+
+        // The capability for presentWait must be supported by the RenderDevice.
+        bool enablePresentWait = false;
+        uint32_t maxFrameLatency = 0;
+
+        RenderSwapChainDesc() = default;
+
+        RenderSwapChainDesc(RenderWindow renderWindow, RenderFormat format, uint32_t textureCount, bool enablePresentWait = false, uint32_t maxFrameLatency = 0) {
+            this->renderWindow = renderWindow;
+            this->format = format;
+            this->textureCount = textureCount;
+            this->enablePresentWait = enablePresentWait;
+            this->maxFrameLatency = maxFrameLatency;
+        }
     };
 
     struct RenderInputSlot {
@@ -1752,7 +1784,8 @@ namespace plume {
         // MSAA.
         bool sampleLocations = false;
 
-        // Resolve Modes.
+        // Resolve.
+        bool resolveRegion = false;
         bool resolveModes = false;
 
         // Bindless resources.
@@ -1787,6 +1820,9 @@ namespace plume {
 
         // Query Pools.
         bool queryPools = false;
+
+        // 16-bit packed pixel formats (e.g. B5G6R5, B5G5R5A1).
+        bool packed16BitFormats = false;
     };
 
     struct RenderInterfaceCapabilities {
