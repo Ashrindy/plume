@@ -22,6 +22,7 @@ cmake_dependent_option(PLUME_SDL3_VULKAN_ENABLED "Enable SDL3 Vulkan integration
 cmake_dependent_option(PLUME_D3D12_AGILITY_SDK_ENABLED "Enable D3D12 Agility SDK" OFF WIN32 OFF)
 cmake_dependent_option(PLUME_APPLE_RETINA_ENABLED "Enable Apple Retina display support" ON APPLE ON)
 option(PLUME_BUILD_EXAMPLES "Build example applications" OFF)
+option(PLUME_BUILD_D3D12 "Build D3D12" ON)
 
 # Windows-specific definitions
 if(WIN32)
@@ -75,11 +76,13 @@ if(APPLE)
         plume_apple.h
     )
 elseif(WIN32)
-    list(APPEND PLUME_SOURCES
-        plume_d3d12.cpp
-        plume_d3d12.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/contrib/D3D12MemoryAllocator/src/D3D12MemAlloc.cpp
-    )
+    if(PLUME_BUILD_D3D12)
+        list(APPEND PLUME_SOURCES
+            plume_d3d12.cpp
+            plume_d3d12.h
+            ${CMAKE_CURRENT_SOURCE_DIR}/contrib/D3D12MemoryAllocator/src/D3D12MemAlloc.cpp
+        )
+    endif()
 endif()
 
 # Create target
